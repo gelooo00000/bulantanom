@@ -185,9 +185,8 @@ class FigureTests(AnalyticsBase):
     def test_overview_risk_uses_latest_reading(self):
         data = self.get("/api/analytics/overview/").data
         self.assertEqual(data["risk"]["HIGH"], 1)
-        # The tomato and the harvested corn: every plant is counted, as on the
-        # original dashboard, so the four figures add up to the plant total.
-        self.assertEqual(data["risk"]["unassessed"], 2)
+        # The tomato only: the harvested corn is no longer in the ground.
+        self.assertEqual(data["risk"]["unassessed"], 1)
 
     def test_overview_crops_count_only_growing_plants(self):
         crops = {c["name"]: c["count"] for c in self.get("/api/analytics/overview/").data["crops"]}

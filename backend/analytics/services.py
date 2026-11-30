@@ -222,8 +222,11 @@ TREND_WEEKS = 8
 def overview(f: Filters) -> dict:
     from plants.models import PlantStatus
 
-    # Plant risk: the latest assessment (within the filters) per plant.
-    plants = plants_qs(f, dates=False).exclude(status=PlantStatus.ARCHIVED)
+    # Plant risk: the latest assessment (within the filters) per plant, for
+    # plants still in the ground only.
+    plants = plants_qs(f, dates=False).exclude(
+        status__in=[PlantStatus.ARCHIVED, PlantStatus.HARVESTED, PlantStatus.LOST]
+    )
     plant_ids = set(plants.values_list("id", flat=True))
     latest = {}
     for a in assessments_qs(f).select_related("risk").order_by("plant_id", "-assessment_date", "-created_at"):
