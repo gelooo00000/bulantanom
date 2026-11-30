@@ -32,6 +32,7 @@ from .crop_knowledge import (
     knowledge_for,
 )
 from .assessment_questions import not_applicable
+from .assessment_schedule import ASSESSMENT_INTERVAL_DAYS
 from .durations import human_duration
 from .gemini_models import generate_with_fallback
 from .growth_stage import STAGE_WORDS, expected_stage, growing_days
@@ -472,9 +473,9 @@ def _validate(payload) -> dict | None:
                 }
             )
 
-    next_days = payload.get("next_assessment_days")
-    if not isinstance(next_days, int) or not (1 <= next_days <= 60):
-        next_days = 7
+    # The schedule is fixed at one check a week, whatever the risk level, so
+    # the AI's own suggestion is not used.
+    next_days = ASSESSMENT_INTERVAL_DAYS
 
     mismatch = payload.get("planting_date_mismatch") is True
 

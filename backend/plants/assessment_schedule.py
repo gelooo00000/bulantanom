@@ -14,7 +14,8 @@ from datetime import timedelta
 from django.db.models import Max, OuterRef, Subquery
 from django.utils import timezone
 
-# One completed assessment per plant per 7-day period.
+# One completed assessment per plant per 7-day period, whatever the last
+# risk level was: a High reading waits the full week too.
 ASSESSMENT_INTERVAL_DAYS = 7
 
 # How long a newly planted crop is left alone before its first assessment.
@@ -24,12 +25,6 @@ ASSESSMENT_INTERVAL_DAYS = 7
 # yet — a verdict with nothing behind it. A week is also what the rest of the
 # schedule runs on, so the first check simply falls on the normal cadence.
 FIRST_ASSESSMENT_AGE_DAYS = 7
-
-# A plant whose latest reading is High or Medium may be checked again this
-# soon, instead of waiting the full week: the farmer has treated it and needs
-# to see whether it is recovering before it is too late.
-EARLY_RECHECK_DAYS = 3
-EARLY_RECHECK_LEVELS = ("HIGH", "MEDIUM")
 
 _UNSET = object()
 
@@ -130,32 +125,6 @@ def eligibility(plant, today=None) -> dict:
 
     next_date = latest + timedelta(days=ASSESSMENT_INTERVAL_DAYS)
     days_remaining = (next_date - today).days
-    at_risk = last_risk_level(plant) in EARLY_RECHECK_LEVELS
-    early_date = latest + timedelta(days=EARLY_RECHECK_DAYS)
-    if days_remaining > 0 and at_risk and today < early_date:
-        # At risk, and the early re-check has not opened yet: count down to
-        # it, so the card agrees with the reading's "reassess in 3 days".
-        return {
-            "can_assess": False,
-            "last_assessment_date": latest.isoformat(),
-            "next_assessment_date": early_date.isoformat(),
-            "days_remaining": (early_date - today).days,
-            "interval_days": ASSESSMENT_INTERVAL_DAYS,
-        }
-    if (
-        days_remaining > 0
-        and (today - latest).days >= EARLY_RECHECK_DAYS
-        and last_risk_level(plant) in EARLY_RECHECK_LEVELS
-    ):
-        return {
-            "can_assess": True,
-            # Allowed before the week is up because the plant is at risk.
-            "early_recheck": True,
-            "last_assessment_date": latest.isoformat(),
-            "next_assessment_date": next_date.isoformat(),
-            "days_remaining": 0,
-            "interval_days": ASSESSMENT_INTERVAL_DAYS,
-        }
     return {
         "can_assess": days_remaining <= 0,
         "last_assessment_date": latest.isoformat(),

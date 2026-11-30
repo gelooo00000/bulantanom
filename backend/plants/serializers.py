@@ -332,6 +332,9 @@ class PlantSerializer(serializers.ModelSerializer):
 
 class RiskAssessmentSerializer(serializers.ModelSerializer):
     risk_level_label = serializers.SerializerMethodField()
+    # Always the weekly interval, so older readings that stored a shorter
+    # AI-suggested gap (e.g. 3 days for High) agree with the schedule.
+    next_assessment_days = serializers.SerializerMethodField()
 
     class Meta:
         model = RiskAssessment
@@ -360,6 +363,11 @@ class RiskAssessmentSerializer(serializers.ModelSerializer):
 
     def get_risk_level_label(self, obj):
         return obj.get_risk_level_display() if obj.risk_level else None
+
+    def get_next_assessment_days(self, obj):
+        from .assessment_schedule import ASSESSMENT_INTERVAL_DAYS
+
+        return ASSESSMENT_INTERVAL_DAYS if obj.next_assessment_days is not None else None
 
 
 class AssessmentSerializer(serializers.ModelSerializer):

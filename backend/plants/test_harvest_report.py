@@ -372,7 +372,7 @@ class LossReportTests(RiskTestCase):
         self.assertEqual(len(data["recent"]), 12)
 
 
-class EarlyRecheckTests(RiskTestCase):
+class HighRiskScheduleTests(RiskTestCase):
     def setUp(self):
         super().setUp()
         self.farmer = make_user("farmer@example.com")
@@ -397,22 +397,20 @@ class EarlyRecheckTests(RiskTestCase):
             f"/api/farmer/plants/{self.plant.pk}/assessments/eligibility/", **self.auth
         ).data
 
-    def test_high_risk_can_be_rechecked_after_three_days(self):
+    def test_high_risk_waits_the_full_week(self):
         self.reading("HIGH", 3)
         data = self.eligibility()
-        self.assertTrue(data["can_assess"])
-        self.assertTrue(data["early_recheck"])
-
-    def test_not_before_three_days(self):
-        self.reading("HIGH", 2)
-        data = self.eligibility()
         self.assertFalse(data["can_assess"])
-        # Counts down to the early re-check, not to the full week.
-        self.assertEqual(data["days_remaining"], 1)
+        self.assertNotIn("early_recheck", data)
+        self.assertEqual(data["days_remaining"], 4)
 
-    def test_a_fresh_high_reading_counts_down_three_days(self):
+    def test_a_fresh_high_reading_counts_down_seven_days(self):
         self.reading("HIGH", 0)
-        self.assertEqual(self.eligibility()["days_remaining"], 3)
+        self.assertEqual(self.eligibility()["days_remaining"], 7)
+
+    def test_high_risk_can_be_assessed_after_seven_days(self):
+        self.reading("HIGH", 7)
+        self.assertTrue(self.eligibility()["can_assess"])
 
     def test_low_risk_waits_the_full_week(self):
         self.reading("LOW", 4)
@@ -425,4 +423,4 @@ class EarlyRecheckTests(RiskTestCase):
         entry = data["plants"][0]
         self.assertEqual(entry["latest_assessment"]["risk"]["risk_level"], "HIGH")
         self.assertEqual(entry["previous_risk_level"], "LOW")
-        self.assertTrue(entry["plant"]["assessment_eligibility"]["early_recheck"])
+        self.assertFalse(entry["plant"]["assessment_eligibility"]["can_assess"])
