@@ -255,9 +255,11 @@ def overview(f: Filters) -> dict:
         if key in weeks:
             weeks[key] += 1
 
+    # Only plants still in the ground; harvested and lost ones have their own
+    # pages and reports.
     crops = (
         plants_qs(f)
-        .exclude(status=PlantStatus.ARCHIVED)
+        .exclude(status__in=[PlantStatus.ARCHIVED, PlantStatus.HARVESTED, PlantStatus.LOST])
         .values("crop__name", "crop__emoji")
         .annotate(count=Count("id"))
         .order_by("-count", "crop__name")

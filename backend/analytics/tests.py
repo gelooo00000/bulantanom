@@ -189,6 +189,11 @@ class FigureTests(AnalyticsBase):
         # original dashboard, so the four figures add up to the plant total.
         self.assertEqual(data["risk"]["unassessed"], 2)
 
+    def test_overview_crops_count_only_growing_plants(self):
+        crops = {c["name"]: c["count"] for c in self.get("/api/analytics/overview/").data["crops"]}
+        # Juan's harvested corn is left out; his growing corn and Maria's tomato stay.
+        self.assertEqual(crops, {"Corn": 1, "Tomato": 1})
+
     def test_new_report_types_build_and_export(self):
         for slug in ("harvest-outcomes", "risk-assessment"):
             res = self.get(f"/api/lgu/reports/{slug}/", period="all_time")
