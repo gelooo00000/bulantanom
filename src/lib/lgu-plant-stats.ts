@@ -13,6 +13,13 @@ export function livePlants(plants: LguPlant[]): LguPlant[] {
   return plants.filter((plant) => plant.status !== "ARCHIVED");
 }
 
+/** Plants still in the ground: not harvested, lost or archived. */
+export function growingPlants(plants: LguPlant[]): LguPlant[] {
+  return plants.filter(
+    (plant) => plant.status !== "ARCHIVED" && plant.status !== "HARVESTED" && plant.status !== "LOST",
+  );
+}
+
 /**
  * A "too early to tell" reading counts as no reading, as it does on the LGU
  * dashboard, so every screen buckets a plant the same way.

@@ -176,8 +176,8 @@ def _crop_counts():
     """
     Plants per crop across approved Farmers, most planted first.
 
-    Archived plants were removed by their Farmer, so they are not counted as
-    growing at Layuan.
+    Only plants still in the ground: harvested, lost and archived plants are
+    kept in their own reports but are not growing at Layuan any more.
     """
     from plants.models import Plant, PlantStatus
 
@@ -186,7 +186,7 @@ def _crop_counts():
             farmer__role=UserRole.FARMER,
             farmer__account_status=AccountStatus.APPROVED,
         )
-        .exclude(status=PlantStatus.ARCHIVED)
+        .exclude(status__in=[PlantStatus.ARCHIVED, PlantStatus.HARVESTED, PlantStatus.LOST])
         .values("crop__name", "crop__emoji")
         .annotate(count=Count("id"))
         .order_by("-count", "crop__name")

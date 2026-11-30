@@ -292,7 +292,7 @@ class LguDashboardDataTests(APITestCase):
         # Weeks are labelled by their Monday, oldest first.
         self.assertLess(trend[0]["week_start"], trend[-1]["week_start"])
 
-    def test_crop_counts_are_most_planted_first_and_skip_archived(self):
+    def test_crop_counts_are_most_planted_first_and_only_growing(self):
         from plants.models import Crop
 
         first, second = Crop.objects.order_by("name")[:2]
@@ -301,6 +301,8 @@ class LguDashboardDataTests(APITestCase):
         self._plant(farmer, second)
         self._plant(farmer, first)
         self._plant(farmer, first, status="ARCHIVED")
+        self._plant(farmer, first, status="HARVESTED")
+        self._plant(farmer, first, status="LOST")
 
         crops = self.dashboard()["crops"]
         self.assertEqual(

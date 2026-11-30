@@ -15,6 +15,7 @@ import type { LguPlant } from "@/lib/api/lgu-api";
 import {
   cropCounts,
   cropTypeCounts,
+  growingPlants,
   harvestOutlook,
   harvestStatus,
 } from "@/lib/lgu-plant-stats";
@@ -67,8 +68,12 @@ export function PlantsOverview({ plants }: { plants: LguPlant[] }) {
  * rows beside it show Fruit against Vegetables; pointing at either reveals
  * that type's crops underneath, and moving away hides them again. Clicking
  * keeps a type open, so its crops stay up while the pointer moves away.
+ *
+ * Counts only plants still in the ground; harvested and lost plants stay in
+ * the Harvest and Plant Loss pages.
  */
-export function CropsPlanted({ plants }: { plants: LguPlant[] }) {
+export function CropsPlanted({ plants: allPlants }: { plants: LguPlant[] }) {
+  const plants = useMemo(() => growingPlants(allPlants), [allPlants]);
   const [hoverType, setHoverType] = useState<string | null>(null);
   // Opens on Fruit's crops (or the first type), so the card is never empty.
   const [pinnedType, setPinnedType] = useState<string | null>(() => {

@@ -49,6 +49,17 @@ describe("CropsPlanted", () => {
     expect(screen.queryByLabelText(/^Eggplant/)).not.toBeInTheDocument();
   });
 
+  it("counts only plants still in the ground", () => {
+    const finished = (id: number, status: string) => ({ ...plant(id, "Avocado", "🥑", FRUIT), status });
+    render(
+      <CropsPlanted
+        plants={[...PLANTS, finished(5, "HARVESTED"), finished(6, "LOST"), finished(7, "ARCHIVED")]}
+      />,
+    );
+    expect(fruitRow()).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Avocado/)).not.toBeInTheDocument();
+  });
+
   it("shows another type's crops while it is pointed at, then goes back to Fruit", async () => {
     const user = userEvent.setup();
     renderCard();
