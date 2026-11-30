@@ -44,7 +44,6 @@ import {
   listUsers,
   reactivateOfficer,
   resendFarmerInvite,
-  setAccountGender,
   suspendFarmer,
   suspendOfficer,
   type AdminUser,
@@ -216,17 +215,6 @@ export function AccountManagement() {
     }
   }
 
-  async function changeGender(user: AdminUser, gender: "MALE" | "FEMALE") {
-    if (!accessToken) return;
-    try {
-      await setAccountGender(accessToken, user.id, gender);
-      await load();
-      setToast(`${user.full_name || user.email} is now shown as ${gender === "MALE" ? "male" : "female"}.`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not change the gender.");
-    }
-  }
-
   async function resendInvite(user: AdminUser) {
     if (!accessToken) return;
     try {
@@ -246,14 +234,6 @@ export function AccountManagement() {
 
     if (user.invite_pending) {
       items.push({ label: "Resend invite email", icon: Send, onSelect: () => void resendInvite(user) });
-    }
-
-    // Gender only colours the card, so it is set straight away, no dialog.
-    if (user.gender !== "MALE") {
-      items.push({ label: "Set as male", icon: Mars, onSelect: () => void changeGender(user, "MALE") });
-    }
-    if (user.gender !== "FEMALE") {
-      items.push({ label: "Set as female", icon: Venus, onSelect: () => void changeGender(user, "FEMALE") });
     }
 
     if (user.account_status === "APPROVED") {
