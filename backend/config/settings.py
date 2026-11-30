@@ -469,9 +469,14 @@ GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.6-flash").strip()
 # quota (429). The free tier's 20 requests a day is per model, and each model
 # has its own load, so a fallback keeps soil recommendations working while
 # the primary model is saturated.
+#
+# Fastest first. Seen live (2026-12-01): with gemini-3.6-flash overloaded,
+# gemini-3.1-flash-lite timed out (35s) on a photo check and used up its
+# time budget, so the farmer saw "could not be verified" while
+# gemini-3.5-flash-lite answered the same photo in about 3 seconds.
 GEMINI_FALLBACK_MODELS = _env_list(
     "GEMINI_FALLBACK_MODELS",
-    "gemini-3.1-flash-lite,gemini-3.5-flash-lite,gemini-3-flash-preview,gemini-flash-lite-latest",
+    "gemini-3.5-flash-lite,gemini-flash-lite-latest,gemini-3-flash-preview,gemini-3.1-flash-lite",
 )
 # Passed to the API as the *server-side* deadline, so a value below the
 # model's real response time makes Google itself return 504 DEADLINE_EXCEEDED.
