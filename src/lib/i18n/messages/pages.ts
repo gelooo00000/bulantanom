@@ -34,21 +34,6 @@ export const pages = defineMessages({
   },
   "riskCard.retry": { en: "Try again", fil: "Subukan ulit", bik: "Probaran giraray" },
   "riskCard.retrying": { en: "Checking…", fil: "Sinusuri…", bik: "Sinusiha…" },
-  "riskCard.headline.high": {
-    en: "High risk – act now",
-    fil: "Mataas na panganib – kumilos na",
-    bik: "Hataas na peligro – maghiro na",
-  },
-  "riskCard.headline.medium": {
-    en: "Medium risk – keep a close eye",
-    fil: "Katamtamang panganib – bantayang mabuti",
-    bik: "Tama-tamang peligro – bantayan na marhay",
-  },
-  "riskCard.headline.low": {
-    en: "Low risk – looking healthy",
-    fil: "Mababang panganib – mukhang malusog",
-    bik: "Hababa na peligro – mukhang marhay an salud",
-  },
   "riskCard.headline.early": {
     en: "Too early to tell",
     fil: "Masyado pang maaga para malaman",

@@ -494,7 +494,7 @@ const GROUP_STYLE: Record<
   medium: {
     pill: "bg-risk-medium/15 text-risk-medium border-risk-medium/30",
     text: "text-risk-medium",
-    headline: "riskCard.headline.medium",
+    headline: null,
     accent: "var(--risk-medium)",
   },
   low: {
@@ -548,7 +548,7 @@ function PlantRiskCard({ entry, actions }: { entry: Entry; actions: CardActions 
     !plant.assessment_eligibility.ready_to_harvest &&
     daysSince(latest.assessment_date) > OLD_READING_DAYS;
   const accent = failed ? "var(--risk-high)" : style.accent;
-  // High, Low and not-yet-checked cards carry no sentence: the pill already says it.
+  // High, Medium, Low and not-yet-checked cards carry no sentence: the pill already says it.
   const headline: MessageKey | null = failed
     ? "riskCard.headline.failed"
     : group === "early" && overdue > 0
