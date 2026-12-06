@@ -170,14 +170,15 @@ class NewDeviceTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["user"]["role"], "LGU_OFFICER")
 
-    def test_admins_sign_in_without_a_code(self):
+    def test_admins_are_checked_too(self):
         make_user(email="admin@example.com", role=UserRole.ADMIN)
-        sent = len(mail.outbox)
-        response = self.login(ADMIN_LOGIN_URL, "admin@example.com")
+        admin = self.login(ADMIN_LOGIN_URL, "admin@example.com")
+        self.assertEqual(admin.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(admin.data["code"], "new_device")
+        self.assertNotIn("access", admin.data)
+        response = self.verify(admin.data["challenge"], last_code(), email="admin@example.com")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertIn("access", response.data)
         self.assertEqual(response.data["user"]["role"], "ADMIN")
-        self.assertEqual(len(mail.outbox), sent)
 
     def test_an_admin_with_a_wrong_password_is_still_refused(self):
         make_user(email="admin@example.com", role=UserRole.ADMIN)

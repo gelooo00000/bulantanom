@@ -53,7 +53,7 @@ from .serializers import (
     UserSerializer,
     VerifyCodeSerializer,
 )
-from .throttles import LOGIN_THROTTLES, RESEND_THROTTLES, VERIFY_THROTTLES
+from .throttles import LOGIN_THROTTLES, RESEND_THROTTLES, RESET_THROTTLES, VERIFY_THROTTLES
 from .verification import (
     RESEND_COOLDOWN,
     CodeSendFailed,
@@ -362,7 +362,7 @@ class FarmerForgotPasswordView(APIView):
     """
 
     permission_classes = [permissions.AllowAny]
-    throttle_classes = RESEND_THROTTLES
+    throttle_classes = RESET_THROTTLES
 
     def post(self, request):
         serializer = ResendCodeSerializer(data=request.data)
@@ -420,6 +420,10 @@ class FarmerResetPasswordView(APIView):
             user.save(update_fields=["password", "updated_at"])
             for token in OutstandingToken.objects.filter(user=user):
                 BlacklistedToken.objects.get_or_create(token=token)
+            # Blacklisting stops refreshes; a new session key also ends the
+            # access tokens already handed out, at their next request rather
+            # than when they expire up to 15 minutes later.
+            start_session(user)
             # Whoever knew the old password may have trusted a device with
             # it; every device proves itself again with a new code.
             forget_devices(user)
@@ -438,13 +442,11 @@ CHALLENGE_EXPIRED = "This sign-in has expired. Please sign in again."
 def _finish_login(request, user):
     """
     Signs in a user whose password, role and status all checked out - unless
-    this browser is new to a Farmer's or LGU Officer's account, in which case
-    a code is emailed and the answer is a challenge for LoginCodeVerifyView
-    (see accounts.devices). Admins are never asked for the code: the owner
-    chose to keep it to Farmers and Officers.
+    this browser is new to the account, in which case a code is emailed and
+    the answer is a challenge for LoginCodeVerifyView (see accounts.devices).
+    Every role is checked, Admins included: an Admin's password alone opens
+    every account in the system, so it most needs the second step.
     """
-    if user.role == UserRole.ADMIN:
-        return _tokens_response(user)
     if not settings.NEW_DEVICE_CHECK or is_trusted(request, user):
         return _tokens_response(user)
     try:

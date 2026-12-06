@@ -115,6 +115,17 @@ class PasswordResetTests(APITestCase):
             BlacklistedToken.objects.filter(token__user=self.farmer).count(), outstanding
         )
 
+    def test_a_reset_ends_access_tokens_already_handed_out(self):
+        signed_in = self.client.post(
+            LOGIN_URL, {"email": self.farmer.email, "password": PW}, format="json"
+        )
+        access = signed_in.data["access"]
+        me = lambda: self.client.get("/api/auth/me/", HTTP_AUTHORIZATION=f"Bearer {access}")
+        self.assertEqual(me().status_code, status.HTTP_200_OK)
+
+        self.reset(self.request_code())
+        self.assertEqual(me().status_code, status.HTTP_401_UNAUTHORIZED)
+
     def test_it_also_proves_an_older_unverified_address(self):
         self.farmer.email_verified = False
         self.farmer.save(update_fields=["email_verified"])
@@ -159,6 +170,35 @@ class CodeLimitTests(APITestCase):
         self.assertEqual(first.status_code, status.HTTP_200_OK)
         self.assertEqual(second.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
         self.assertEqual(len(mail.outbox), 1)
+
+
+    def test_one_address_gets_at_most_five_reset_codes_a_day(self):
+        farmer = make_farmer()
+        answers = []
+        for _ in range(6):
+            # Each code would otherwise wait out the one-minute cooldown.
+            EmailVerification.objects.filter(user=farmer).delete()
+            answers.append(
+                self.client.post(FORGOT_URL, {"email": farmer.email}, format="json").status_code
+            )
+        self.assertEqual(answers[:5], [status.HTTP_200_OK] * 5)
+        self.assertEqual(answers[5], status.HTTP_429_TOO_MANY_REQUESTS)
+        self.assertEqual(len(mail.outbox), 5)
+
+    @override_settings(EMAIL_CODES_PER_DAY=5, EMAIL_RESET_CODES_PER_DAY=1)
+    def test_reset_codes_cannot_spend_the_budget_sign_in_codes_need(self):
+        make_farmer("maria@example.com")
+        make_farmer("pedro@example.com")
+        first = self.client.post(FORGOT_URL, {"email": "maria@example.com"}, format="json")
+        second = self.client.post(FORGOT_URL, {"email": "pedro@example.com"}, format="json")
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+        self.assertEqual(second.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
+
+        # A sign-in code still goes out from what is left of the day's budget.
+        from .verification import send_code
+
+        send_code(User.objects.get(email="pedro@example.com"), purpose="login")
+        self.assertEqual(len(mail.outbox), 2)
 
 
 class ClientAddressTests(APITestCase):

@@ -73,18 +73,30 @@ def seconds_until_resend(user) -> int:
     return max(0, int(-(-remaining // 1)))
 
 
-def _within_daily_budget() -> bool:
-    """
-    Counts this send against settings.EMAIL_CODES_PER_DAY. The count is
-    approximate under concurrent sends, which is fine for a safety limit.
-    """
+def _count_today(name: str, limit: int) -> bool:
+    """Adds one to today's `name` count; False once it is past `limit`."""
     throttle_cache = caches["throttle"]
-    key = f"email_codes_{timezone.localdate():%Y%m%d}"
+    key = f"{name}_{timezone.localdate():%Y%m%d}"
     throttle_cache.add(key, 0, timeout=2 * 24 * 60 * 60)
     try:
-        return throttle_cache.incr(key) <= settings.EMAIL_CODES_PER_DAY
+        return throttle_cache.incr(key) <= limit
     except ValueError:  # The test cache keeps nothing, so nothing to count.
         return True
+
+
+def _within_daily_budget(purpose: str = "signup") -> bool:
+    """
+    Counts this send against settings.EMAIL_CODES_PER_DAY, and a reset code
+    also against settings.EMAIL_RESET_CODES_PER_DAY, so reset codes (which
+    anyone can ask for with just an address) cannot use up the budget that
+    sign-in codes need. Counts are approximate under concurrent sends, which
+    is fine for a safety limit.
+    """
+    if purpose == "reset" and not _count_today(
+        "email_reset_codes", settings.EMAIL_RESET_CODES_PER_DAY
+    ):
+        return False
+    return _count_today("email_codes", settings.EMAIL_CODES_PER_DAY)
 
 
 def send_code(user, *, enforce_cooldown: bool = True, purpose: str = "signup") -> None:
@@ -98,8 +110,8 @@ def send_code(user, *, enforce_cooldown: bool = True, purpose: str = "signup") -
         if wait:
             raise ResendTooSoon(wait)
 
-    if not _within_daily_budget():
-        logger.error("Daily email code budget of %s is spent.", settings.EMAIL_CODES_PER_DAY)
+    if not _within_daily_budget(purpose):
+        logger.error("Daily email code budget for %s codes is spent.", purpose)
         raise CodeSendFailed
 
     subject, template = PURPOSES[purpose]

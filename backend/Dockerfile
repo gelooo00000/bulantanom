@@ -13,7 +13,13 @@ RUN apt-get update \
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
-COPY . .
+
+# The app runs as an unprivileged user, so a flaw in it cannot change the
+# installed packages or the system. It owns /app because collectstatic writes
+# staticfiles/ there at start, and media/ when no Cloudinary or S3 is set.
+RUN useradd --create-home --uid 10001 app
+COPY --chown=app:app . .
+USER app
 
 # Migrations and collectstatic run at start, not build: both need the real
 # environment (database, DJANGO_SECRET_KEY), which only exists at runtime.

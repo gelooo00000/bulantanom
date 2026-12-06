@@ -340,6 +340,8 @@ REST_FRAMEWORK = {
         # and signing up at all (each sign-up sends an email).
         "verify_email": "20/hour",
         "resend_email": "10/hour",
+        # Password-reset codes per address per day (accounts.throttles).
+        "reset_email_daily": "5/day",
         "signup_email": "5/hour",
         "signup_ip": "20/hour",
     },
@@ -361,6 +363,10 @@ CLIENT_IP_HEADER = os.environ.get(
 # The live mail provider stops at 300 a day; the rest stays free for the
 # lifecycle emails, so a flood of codes cannot silence those as well.
 EMAIL_CODES_PER_DAY = int(os.environ.get("EMAIL_CODES_PER_DAY", "250"))
+# Of those, the most that password-reset codes may use. Reset is the one code
+# anyone can ask for with just an address, so it must not be able to spend
+# the budget that new-device sign-in codes need.
+EMAIL_RESET_CODES_PER_DAY = int(os.environ.get("EMAIL_RESET_CODES_PER_DAY", "100"))
 
 # Django Admin login limits (django-axes). The API's own sign-in throttles do
 # not cover /admin/. Counted per account, not per address: the address is what

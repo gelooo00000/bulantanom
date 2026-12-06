@@ -98,6 +98,17 @@ class SignupIpThrottle(LoginIpThrottle):
     scope = "signup_ip"
 
 
+class ResetEmailDailyThrottle(LoginEmailThrottle):
+    """
+    Password-reset codes for one address in a day. Without it, a handful of
+    known farmer addresses could spend the whole day's email-code budget
+    (settings.EMAIL_CODES_PER_DAY) and leave nobody able to get a code.
+    """
+
+    scope = "reset_email_daily"
+
+
 VERIFY_THROTTLES = [VerifyEmailThrottle, LoginIpThrottle]
 RESEND_THROTTLES = [ResendEmailThrottle, LoginIpThrottle]
+RESET_THROTTLES = [ResendEmailThrottle, ResetEmailDailyThrottle, LoginIpThrottle]
 SIGNUP_THROTTLES = [SignupEmailThrottle, SignupIpThrottle]
