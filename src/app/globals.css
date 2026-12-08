@@ -575,6 +575,56 @@
   }
 }
 
+/* FadeIn and AnimatedHeading (components/motion): CSS rather than JavaScript
+   animations, so they play from the first paint and leave a phone's main
+   thread free. `both` holds the hidden start through the delay. With less
+   motion asked for, only the fade remains. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--fade-in-y, 12px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-only {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.fade-in,
+.letter-in {
+  animation-name: fade-in;
+  animation-duration: 1000ms;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+.letter-in {
+  display: inline-block;
+  animation-name: letter-in;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-in,
+  .letter-in {
+    animation-name: fade-only;
+  }
+}
+
 /* The BulanTanom splash (components/shared/splash-screen): hidden before
    paint when this visit already saw it; the bar fills over its three seconds. */
 html[data-splash-seen] .splash-screen {

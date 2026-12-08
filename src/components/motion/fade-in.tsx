@@ -1,7 +1,6 @@
-"use client";
+import type { CSSProperties, ReactNode } from "react";
 
-import { motion, MotionConfig } from "motion/react";
-import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 type FadeInProps = {
   children: ReactNode;
@@ -11,31 +10,25 @@ type FadeInProps = {
   className?: string;
 };
 
-export function FadeIn({
-  children,
-  delay = 0,
-  duration = 1000,
-  y = 12,
-  className,
-}: FadeInProps) {
-  // `reducedMotion="user"` drops the movement for people who ask for less
-  // motion and keeps the fade. The markup is the same either way: branching
-  // on the preference instead renders differently on the server and in the
-  // browser, which left the content stuck invisible for those users.
+/**
+ * Fades its content in while it rises `y` pixels. A CSS animation (.fade-in
+ * in globals.css), so it starts with the first paint, before any JavaScript
+ * runs, and costs a phone nothing to play. People who ask for less motion
+ * keep the fade without the movement.
+ */
+export function FadeIn({ children, delay = 0, duration = 1000, y = 12, className }: FadeInProps) {
   return (
-    <MotionConfig reducedMotion="user">
-      <motion.div
-        className={className}
-        initial={{ opacity: 0, y }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          delay: delay / 1000,
-          duration: duration / 1000,
-          ease: "easeOut",
-        }}
-      >
-        {children}
-      </motion.div>
-    </MotionConfig>
+    <div
+      className={cn("fade-in", className)}
+      style={
+        {
+          "--fade-in-y": `${y}px`,
+          animationDelay: `${delay}ms`,
+          animationDuration: `${duration}ms`,
+        } as CSSProperties
+      }
+    >
+      {children}
+    </div>
   );
 }

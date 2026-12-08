@@ -1,6 +1,3 @@
-"use client";
-
-import { motion, MotionConfig } from "motion/react";
 import type { ElementType } from "react";
 
 import { cn } from "@/lib/utils";
@@ -16,6 +13,13 @@ type AnimatedHeadingProps = {
   duration?: number;
 };
 
+/**
+ * A heading whose letters slide in one after another. Each letter is a CSS
+ * animation (.letter-in in globals.css) with its own delay: one JavaScript
+ * animation per letter kept a phone's main thread busy for most of a second
+ * on the landing page. People who ask for less motion keep the fade without
+ * the slide.
+ */
 export function AnimatedHeading({
   text,
   as: Component = "h1",
@@ -29,46 +33,34 @@ export function AnimatedHeading({
 
   let charIndex = 0;
 
-  // Same markup for everyone; `reducedMotion="user"` keeps the fade and drops
-  // the slide for people who ask for less motion (see FadeIn).
   return (
-    <MotionConfig reducedMotion="user">
-      <Component className={className}>
-        {lines.map((line, lineIndex) => (
-          <span
-            key={lineIndex}
-            className={cn("block", lineClassNames?.[lineIndex])}
-          >
-            {/* Each word is kept whole, so a narrow screen wraps between words
+    <Component className={className}>
+      {lines.map((line, lineIndex) => (
+        <span key={lineIndex} className={cn("block", lineClassNames?.[lineIndex])}>
+          {/* Each word is kept whole, so a narrow screen wraps between words
               rather than between two animated letters. */}
-            {line.split(/(\s+)/).map((word, wordIndex) => (
-              <span key={wordIndex} className="inline-block whitespace-nowrap">
-                {Array.from(word).map((char) => {
-                  const index = charIndex++;
-                  return (
-                    <motion.span
-                      key={index}
-                      initial={{ opacity: 0, x: -18 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{
-                        delay: (delay + index * stagger) / 1000,
-                        duration: duration / 1000,
-                        ease: "easeOut",
-                      }}
-                      style={{
-                        display: "inline-block",
-                        whiteSpace: char === " " ? "pre" : "normal",
-                      }}
-                    >
-                      {char}
-                    </motion.span>
-                  );
-                })}
-              </span>
-            ))}
-          </span>
-        ))}
-      </Component>
-    </MotionConfig>
+          {line.split(/(\s+)/).map((word, wordIndex) => (
+            <span key={wordIndex} className="inline-block whitespace-nowrap">
+              {Array.from(word).map((char) => {
+                const index = charIndex++;
+                return (
+                  <span
+                    key={index}
+                    className="letter-in"
+                    style={{
+                      animationDelay: `${delay + index * stagger}ms`,
+                      animationDuration: `${duration}ms`,
+                      whiteSpace: char === " " ? "pre" : "normal",
+                    }}
+                  >
+                    {char}
+                  </span>
+                );
+              })}
+            </span>
+          ))}
+        </span>
+      ))}
+    </Component>
   );
 }
