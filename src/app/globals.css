@@ -626,7 +626,7 @@
 }
 
 /* The BulanTanom splash (components/shared/splash-screen): hidden before
-   paint when this visit already saw it; the bar fills over its three seconds. */
+   paint when this visit already saw it; the bar fills over its second and a half. */
 html[data-splash-seen] .splash-screen {
   display: none;
 }
