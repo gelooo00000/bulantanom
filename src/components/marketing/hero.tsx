@@ -98,7 +98,9 @@ export function Hero() {
       </header>
 
       <div className="relative z-10 mx-auto flex w-full max-w-[110rem] flex-1 flex-col justify-center px-4 py-12 md:px-12 lg:px-24">
-        <FadeIn duration={800} className="mb-7">
+        {/* Quick entrance, everything in place by ~1.15s: a long one kept the
+            screen changing, which speed tests (Speed Index) count as loading. */}
+        <FadeIn duration={500} className="mb-7">
           <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-950/70 px-3.5 py-1.5 text-xs font-medium tracking-wide text-white backdrop-blur-sm sm:text-sm">
             <Leaf className={`size-3.5 fill-current ${LEAF}`} />
             Smarter farming. A greener Bulan.
@@ -108,10 +110,13 @@ export function Hero() {
         <AnimatedHeading
           text={"Grow with confidence.\nHarvest on time."}
           lineClassNames={["text-white", LEAF]}
+          delay={100}
+          stagger={15}
+          duration={400}
           className="text-4xl leading-[1.1] tracking-[0.01em] sm:text-5xl md:text-6xl lg:text-7xl 2xl:text-8xl"
         />
 
-        <FadeIn delay={800} duration={1000} className="mt-7">
+        <FadeIn delay={400} duration={600} className="mt-7">
           <p className="max-w-lg text-base leading-relaxed text-white/90 md:text-lg 2xl:max-w-xl 2xl:text-xl">
             Record your plants and get weekly crop assessments to help you make{" "}
             <strong className="font-semibold text-white">better decisions</strong>, improve your
@@ -119,7 +124,7 @@ export function Hero() {
           </p>
         </FadeIn>
 
-        <FadeIn delay={1100} duration={1000} className="mt-10">
+        <FadeIn delay={550} duration={600} className="mt-10">
           <HeroCta />
         </FadeIn>
       </div>
