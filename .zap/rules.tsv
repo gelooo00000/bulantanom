@@ -1,3 +1,10 @@
-# OWASP ZAP baseline rules (.github/workflows/quality.yml). One line per
-# reviewed alert: id, then IGNORE / INFO / WARN / FAIL, then why.
-10055	WARN	(CSP: allows inline scripts by design; nonces would force every page to render per visit; see next.config.ts)
+# OWASP ZAP baseline rules (.github/workflows/quality.yml).
+# Every alert the first scan (2026-12-09) raised, reviewed. INFO keeps an
+# alert in the report without failing the job; anything not listed here
+# that ZAP finds is a warning and fails it.
+10055	INFO	(CSP allows inline scripts and styles: every page is prerendered, and a nonce would render each page per visit on Render's free tier; see next.config.ts)
+90004	INFO	(No Cross-Origin-Embedder-Policy: the site needs no cross-origin isolation, and require-corp would block images from other origins)
+10109	INFO	(Modern Web Application: a note that the site uses JavaScript, not a problem)
+10049	INFO	(Storable / non-storable content: caching notes on static files, robots.txt and icons)
+10015	INFO	(Re-examine Cache-control: prerendered public pages are cached on purpose; signed-in data comes from the API, not these pages)
+90005	INFO	(Sec-Fetch-* headers missing: these are request headers sent by browsers, and ZAP's own requests do not send them)

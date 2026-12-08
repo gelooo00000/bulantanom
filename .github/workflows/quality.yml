@@ -104,8 +104,7 @@ jobs:
           rules_file_name: .zap/rules.tsv
           cmd_options: "-a"
           allow_issue_writing: false
-          # Reports only until the first scan is reviewed; then made strict.
-          fail_action: false
+          fail_action: true
           artifact_name: zap-report
       - uses: actions/upload-artifact@v4
         if: always()

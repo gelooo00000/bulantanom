@@ -38,9 +38,12 @@ test("adds a plant and finds it in My Plants", async () => {
   // A different day per project, so the phone run is not a duplicate of the
   // desktop one (the form would warn about a repeat).
   const daysAhead = test.info().project.name === "mobile" ? 2 : 1;
-  const day = new Date();
-  day.setDate(day.getDate() + daysAhead);
-  const iso = `${day.getFullYear()}-${`${day.getMonth() + 1}`.padStart(2, "0")}-${`${day.getDate()}`.padStart(2, "0")}`;
+  // The farm's calendar day (Manila), not the test machine's: on a UTC
+  // machine "tomorrow" can already be today in Bulan, and the plant would
+  // be assessable at once. en-CA formats as YYYY-MM-DD.
+  const iso = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(
+    new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000),
+  );
 
   // The dashboard's crop suggestions link here with the crop and day filled in.
   await page.goto(`/farmer/plants/new?crop=${CROP.id}&date=${iso}`);

@@ -28,6 +28,8 @@ export default defineConfig({
   reporter: CI ? [["github"], ["html", { open: "never" }]] : [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: FRONTEND_URL,
+    // The users are in Bulan, Sorsogon, whatever machine runs the tests.
+    timezoneId: "Asia/Manila",
     trace: EVIDENCE ? "on" : "retain-on-failure",
     screenshot: EVIDENCE ? { mode: "on", fullPage: true } : "only-on-failure",
     video: "retain-on-failure",
