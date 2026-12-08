@@ -391,7 +391,12 @@ AXES_RESET_ON_SUCCESS = True
 AXES_USERNAME_FORM_FIELD = "username"
 # W006 asks for the address as a lockout parameter too. Behind Render's proxy
 # axes sees the proxy's address, so that would lock every Admin out together.
-SILENCED_SYSTEM_CHECKS = ["axes.W006"]
+#
+# security.W005 and W021 ask for HSTS on every subdomain and the browsers'
+# preload list. The site lives at bulantanom-api.onrender.com: the domain is
+# Render's, so neither is ours to promise. Both can be turned on with the
+# SECURE_HSTS_* variables if the site ever moves to a domain of its own.
+SILENCED_SYSTEM_CHECKS = ["axes.W006", "security.W005", "security.W021"]
 
 # Refuse a sign-up email whose domain has no mail server (accounts.email_check).
 # Off under test: test addresses use example.com, which publishes "no mail".

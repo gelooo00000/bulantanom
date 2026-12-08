@@ -13,7 +13,7 @@
 // Extra arguments go to Playwright, e.g. -- e2e/farmer.spec.ts
 import { chromium } from "@playwright/test";
 import { execSync, spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -134,6 +134,15 @@ if (existsSync(report)) {
     detailed++;
   }
   await browser.close();
+}
+
+// In GitHub Actions: the result and every test's line on the run's page.
+if (process.env.GITHUB_STEP_SUMMARY) {
+  const lines = log.split("\n").filter((line) => /^\s+(ok|✓|✘|x|-)\s+\d+ |^\s+\d+ (passed|failed|flaky|skipped)/.test(line));
+  appendFileSync(
+    process.env.GITHUB_STEP_SUMMARY,
+    `### Playwright end-to-end tests: ${status === 0 ? "✅ all passed" : "❌ failures"}\n\n\`\`\`\n${lines.join("\n")}\n\`\`\`\n\nScreenshots, report and traces: the **e2e-evidence** artifact below.\n`,
+  );
 }
 
 console.log(`\nEvidence saved to ${out}`);

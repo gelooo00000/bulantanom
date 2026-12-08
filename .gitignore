@@ -53,3 +53,6 @@ next-env.d.ts
 
 # Screenshots from npm run test:e2e:evidence
 /evidence/
+
+# Lighthouse and load-test results (quality/)
+/quality-results/

@@ -41,7 +41,9 @@ const env = {
   FRONTEND_URL,
   REFRESH_COOKIE_SECURE: "False",
   REFRESH_COOKIE_SAMESITE: "Lax",
-  NEW_DEVICE_CHECK: "True",
+  // The load test (quality/load-test.js) turns it off: its users sign in
+  // through the API, with no inbox to read a code from.
+  NEW_DEVICE_CHECK: process.env.E2E_NEW_DEVICE_CHECK ?? "True",
   EMAIL_HOST: "",
   EMAIL_BACKEND: "django.core.mail.backends.filebased.EmailBackend",
   EMAIL_FILE_PATH: EMAIL_DIR,
@@ -66,10 +68,22 @@ run("migrate", "--noinput");
 run("createcachetable");
 run("seed_e2e", "--output", SEED_FILE);
 
-const server = spawn(
-  python,
-  ["manage.py", "runserver", `127.0.0.1:${BACKEND_PORT}`, "--noreload"],
-  { cwd: backend, env, stdio: "inherit" },
-);
+// E2E_GUNICORN=1 (Linux and macOS only) serves the API the way production
+// does (backend/Dockerfile), for the load test; otherwise Django's own server.
+const server = process.env.E2E_GUNICORN
+  ? spawn(
+      python,
+      [
+        "-m", "gunicorn", "config.wsgi:application",
+        "--bind", `127.0.0.1:${BACKEND_PORT}`,
+        "--workers", "2", "--worker-class", "gthread", "--threads", "4", "--timeout", "180",
+      ],
+      { cwd: backend, env, stdio: "inherit" },
+    )
+  : spawn(python, ["manage.py", "runserver", `127.0.0.1:${BACKEND_PORT}`, "--noreload"], {
+      cwd: backend,
+      env,
+      stdio: "inherit",
+    });
 server.on("exit", (code) => process.exit(code ?? 0));
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => server.kill(signal));

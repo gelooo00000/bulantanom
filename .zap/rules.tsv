@@ -1,0 +1,3 @@
+# OWASP ZAP baseline rules (.github/workflows/quality.yml). One line per
+# reviewed alert: id, then IGNORE / INFO / WARN / FAIL, then why.
+10055	WARN	(CSP: allows inline scripts by design; nonces would force every page to render per visit; see next.config.ts)
