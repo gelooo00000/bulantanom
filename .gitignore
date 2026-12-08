@@ -44,3 +44,12 @@ next-env.d.ts
 
 # Capstone reference documents
 *.pdf
+
+# Playwright end-to-end run
+/.e2e/
+/playwright-report/
+/test-results/
+/blob-report/
+
+# Screenshots from npm run test:e2e:evidence
+/evidence/

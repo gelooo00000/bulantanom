@@ -6,6 +6,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 import { DASHBOARD_BY_ROLE } from "@/lib/auth/constants";
 import { useAuth } from "@/lib/auth/auth-context";
+import { hasSignedOutReason } from "@/lib/auth/signed-out-reason";
 import type { Role } from "@/lib/auth/types";
 
 export function RequireRole({ role, children }: { role: Role | Role[]; children: ReactNode }) {
@@ -24,7 +25,10 @@ export function RequireRole({ role, children }: { role: Role | Role[]; children:
     if (!currentUser) {
       // A deliberate logout names where to go (Log out returns to the
       // landing page); otherwise an ended session goes to sign in again.
-      router.replace(signedOutTo ?? (hadSession.current ? "/login" : "/"));
+      // So does one another device ended while this tab was away: the
+      // sign-in page explains why, even on the first load after it.
+      const toLogin = hadSession.current || hasSignedOutReason();
+      router.replace(signedOutTo ?? (toLogin ? "/login" : "/"));
       return;
     }
     if (!roles.includes(currentUser.role)) {

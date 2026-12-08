@@ -15,6 +15,15 @@ export function rememberSignedOutReason(reason: SignedOutReason): void {
   }
 }
 
+/** Whether a reason is waiting, without clearing it. */
+export function hasSignedOutReason(): boolean {
+  try {
+    return sessionStorage.getItem(KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 /** The reason, read once: it is cleared so a later visit does not repeat it. */
 export function takeSignedOutReason(): SignedOutReason | null {
   try {

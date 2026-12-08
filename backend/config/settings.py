@@ -163,6 +163,15 @@ if DB_ENGINE == "postgresql":
             ),
         }
     }
+elif DB_ENGINE == "sqlite":
+    # Only for the Playwright end-to-end run (e2e/), which needs a throwaway
+    # database it can create and delete without a database server.
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": os.environ.get("DB_NAME", str(BASE_DIR / "e2e.sqlite3")),
+        }
+    }
 else:
     DATABASES = {
         "default": {
@@ -549,11 +558,15 @@ EMAIL_USE_SSL = _env_bool("EMAIL_USE_SSL", False)
 EMAIL_USE_TLS = False if EMAIL_USE_SSL else _env_bool("EMAIL_USE_TLS", True)
 EMAIL_TIMEOUT = int(os.environ.get("EMAIL_TIMEOUT_SECONDS", "15"))
 
-EMAIL_BACKEND = (
+EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "").strip() or (
     "django.core.mail.backends.smtp.EmailBackend"
     if EMAIL_HOST
     else "django.core.mail.backends.console.EmailBackend"
 )
+# For EMAIL_BACKEND=django.core.mail.backends.filebased.EmailBackend: the
+# Playwright run reads the sign-in codes from the files written here.
+if os.environ.get("EMAIL_FILE_PATH"):
+    EMAIL_FILE_PATH = os.environ["EMAIL_FILE_PATH"]
 
 DEFAULT_FROM_EMAIL = os.environ.get(
     "DEFAULT_FROM_EMAIL", "BulanTanom <no-reply@bulantanom.local>"
