@@ -14,7 +14,8 @@ export function LanguageSwitcher() {
   return (
     <MenuPrimitive.Root>
       <MenuPrimitive.Trigger
-        aria-label={t("language.change", { name: current.name })}
+        // Starts with the visible code (EN), so a voice user can say it.
+        aria-label={`${current.short}: ${t("language.change", { name: current.name })}`}
         title={t("language.label")}
         className={cn(
           "border-border text-muted-foreground hover:text-foreground hover:bg-accent flex h-8 items-center gap-1.5 rounded-lg border px-2 text-xs font-medium transition-colors",

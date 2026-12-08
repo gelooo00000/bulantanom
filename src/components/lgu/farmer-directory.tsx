@@ -224,6 +224,7 @@ function FarmerRow({ farmer, query }: { farmer: LguFarmer; query: string }) {
   const initials =
     `${farmer.first_name.charAt(0)}${farmer.last_name.charAt(0)}`.toUpperCase() ||
     farmer.email.charAt(0).toUpperCase();
+  const status = farmer.is_online ? "Online now" : lastActiveLabel(farmer.last_seen_at);
 
   return (
     // A card of its own that lights up on hover or tap, like the farmer's
@@ -272,19 +273,19 @@ function FarmerRow({ farmer, query }: { farmer: LguFarmer; query: string }) {
 
       <div className="border-border/70 flex w-full flex-wrap items-center gap-x-4 gap-y-1 border-t border-dashed pt-3 text-xs">
         {/* "⏱️ Last active …" also opens the farmer's time on BulanTanom. */}
-        <UsagePopover farmer={farmer}>
+        <UsagePopover farmer={farmer} status={status}>
           <span aria-hidden="true" className="text-sm leading-none">
             ⏱️
           </span>
-          {farmer.is_online ? (
-            <span className="font-medium text-emerald-600 dark:text-emerald-400">
-              Online now
-            </span>
-          ) : (
-            <span className="text-muted-foreground">
-              {lastActiveLabel(farmer.last_seen_at)}
-            </span>
-          )}
+          <span
+            className={
+              farmer.is_online
+                ? "font-medium text-emerald-600 dark:text-emerald-400"
+                : "text-muted-foreground"
+            }
+          >
+            {status}
+          </span>
         </UsagePopover>
       </div>
     </li>
@@ -305,9 +306,12 @@ export function formatUsage(minutes: number): string {
  */
 function UsagePopover({
   farmer,
+  status,
   children,
 }: {
   farmer: LguFarmer;
+  /** The visible text of the trigger, which its spoken name starts with. */
+  status: string;
   children: React.ReactNode;
 }) {
   const usage = farmer.usage;
@@ -347,7 +351,7 @@ function UsagePopover({
       <Popover.Trigger
         openOnHover
         delay={150}
-        aria-label={`Time on BulanTanom: ${farmer.full_name || farmer.email}`}
+        aria-label={`${status}, time on BulanTanom for ${farmer.full_name || farmer.email}`}
         title="Time on BulanTanom"
         className="hover:bg-muted data-[popup-open]:bg-muted focus-visible:ring-ring/50 -mx-2 -my-1 flex items-center gap-1.5 rounded-lg px-2 py-1 transition-colors outline-none focus-visible:ring-3"
       >

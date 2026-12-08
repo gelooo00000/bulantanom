@@ -35,10 +35,10 @@ function renderCard() {
   render(<CropsPlanted plants={PLANTS} />);
 }
 
-const fruitRow = () => screen.getByRole("button", { name: /^Fruit: 3 plants/ });
+const fruitRow = () => screen.getByRole("button", { name: /^Fruit\s*3\s*plants/ });
 
 describe("CropsPlanted", () => {
-  const vegRow = () => screen.getByRole("button", { name: /^Vegetables: 1 plant/ });
+  const vegRow = () => screen.getByRole("button", { name: /^Vegetables\s*1\s*plant/ });
 
   it("opens on Fruit's crops, with no pointing needed", () => {
     renderCard();
@@ -109,7 +109,7 @@ describe("HarvestOutlook", () => {
   it("opens on the first month with harvests due, showing its crops", () => {
     renderOutlook();
     // September has nothing due, so October opens.
-    expect(month(/^October 2026: 3 plants/)).toHaveAttribute("aria-pressed", "true");
+    expect(month(/October 2026: 3 plants/)).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText(/Due in October 2026 · 3 plants/)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Pineapple: 2 plants/)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Banana: 1 plant/)).toBeInTheDocument();
@@ -120,25 +120,25 @@ describe("HarvestOutlook", () => {
   it("shows another month while it is pointed at, then goes back", async () => {
     const user = userEvent.setup();
     renderOutlook();
-    await user.hover(month(/^December 2026: 1 plant/));
+    await user.hover(month(/December 2026: 1 plant/));
     expect(screen.getByLabelText(/^Mango: 1 plant/)).toBeInTheDocument();
-    await user.unhover(month(/^December 2026/));
+    await user.unhover(month(/December 2026/));
     expect(screen.getByText(/Due in October 2026/)).toBeInTheDocument();
   });
 
   it("keeps a clicked month open, showing its crops", async () => {
     const user = userEvent.setup();
     renderOutlook();
-    await user.click(month(/^December 2026: 1 plant/));
-    await user.unhover(month(/^December 2026/));
-    expect(month(/^December 2026/)).toHaveAttribute("aria-pressed", "true");
+    await user.click(month(/December 2026: 1 plant/));
+    await user.unhover(month(/December 2026/));
+    expect(month(/December 2026/)).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByLabelText(/^Mango: 1 plant/).tagName).not.toBe("BUTTON");
   });
 
   it("says so for a month with nothing due", async () => {
     const user = userEvent.setup();
     renderOutlook();
-    await user.hover(month(/^November 2026: 0 plants/));
+    await user.hover(month(/November 2026: 0 plants/));
     expect(screen.getByText("Nothing is due for harvest this month.")).toBeInTheDocument();
   });
 });

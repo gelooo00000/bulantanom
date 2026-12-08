@@ -86,17 +86,17 @@ describe("RiskOverview", () => {
   it("opens on High risk, and shows another level while it is pointed at", async () => {
     const user = userEvent.setup();
     render(<RiskOverview plants={PLANTS} />);
-    expect(level(/^High risk: 2 plants/)).toHaveAttribute("aria-pressed", "true");
+    expect(level(/^High risk\s*2\s*plants/)).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText(/High risk · 2 plants/)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Pineapple: 2 plants/)).toBeInTheDocument();
 
     // Low: Maria's corn and Ana's corn.
-    await user.hover(level(/^Low risk: 2 plants/));
+    await user.hover(level(/^Low risk\s*2\s*plants/));
     expect(screen.getByText(/Low risk · 2 plants/)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Corn: 2 plants/)).toBeInTheDocument();
     expect(screen.queryByLabelText(/^Pineapple: /)).not.toBeInTheDocument();
 
-    await user.unhover(level(/^Low risk: 2 plants/));
+    await user.unhover(level(/^Low risk\s*2\s*plants/));
     expect(screen.queryByLabelText(/^Corn: 2 plants/)).not.toBeInTheDocument();
     expect(screen.getByText(/High risk · 2 plants/)).toBeInTheDocument();
   });
@@ -109,7 +109,7 @@ describe("RiskOverview", () => {
     render(<RiskOverview plants={PLANTS} />);
     const panel = screen.getByTestId("risk-level-crops");
     expect(panel).toHaveClass("h-52");
-    await user.hover(level(/^Not assessed: 1 plant/));
+    await user.hover(level(/^Not assessed\s*1\s*plant/));
     expect(panel).toHaveClass("h-52");
     // The list pages three crops at a time instead of scrolling inside.
     expect(within(panel).getByRole("list").parentElement).not.toHaveClass("overflow-y-auto");
@@ -125,10 +125,10 @@ describe("RiskOverview", () => {
     const user = userEvent.setup();
     render(<RiskOverview plants={PLANTS} />);
     // High is open already: one click closes it, a second opens it again.
-    await user.click(level(/^High risk: 2 plants/));
-    await user.click(level(/^High risk: 2 plants/));
-    await user.unhover(level(/^High risk: 2 plants/));
-    expect(level(/^High risk: 2 plants/)).toHaveAttribute("aria-pressed", "true");
+    await user.click(level(/^High risk\s*2\s*plants/));
+    await user.click(level(/^High risk\s*2\s*plants/));
+    await user.unhover(level(/^High risk\s*2\s*plants/));
+    expect(level(/^High risk\s*2\s*plants/)).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByLabelText(/^Pineapple: 2 plants/).tagName).not.toBe("BUTTON");
     expect(screen.queryByRole("button", { name: /^Show all/ })).not.toBeInTheDocument();
   });

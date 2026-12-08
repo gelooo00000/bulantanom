@@ -123,6 +123,8 @@ export function HorizontalBars({
           </span>
           <span className="font-heading shrink-0 font-medium tabular-nums">
             {row.value}
+            {/* Said with the number, so the visible text is the whole name. */}
+            <span className="sr-only"> {plural(unit, row.value, unitPlural)},</span>
             <span className="text-muted-foreground ml-1.5 text-xs font-normal">
               {share}%
             </span>
@@ -153,7 +155,6 @@ export function HorizontalBars({
           {...hover}
           onClick={() => onSelect(row.key)}
           aria-pressed={selectedKey === row.key}
-          aria-label={name}
           className={cn(ring, "hover:bg-accent/40 -mx-1 block w-[calc(100%+0.5rem)] px-1 py-0.5 text-left")}
         >
           {content}
@@ -370,7 +371,9 @@ export function ColumnChart({
         <svg
           viewBox={`0 0 ${viewW} ${height}`}
           className="h-auto w-full overflow-visible"
-          role="img"
+          // Its columns are buttons when they can be picked, and an image
+          // may not hold controls.
+          role={onSelectIndex ? "group" : "img"}
           aria-label={name}
         >
           <line
@@ -403,7 +406,15 @@ export function ColumnChart({
                   role: "button",
                   tabIndex: 0,
                   "aria-pressed": selectedIndex === i,
-                  "aria-label": `${column.title}: ${column.count} ${plural(unit, column.count)}`,
+                  // Starts with the text drawn in the column, so a voice user
+                  // can say what they see.
+                  "aria-label": [
+                    i === labelIndex && shown === null ? column.count : null,
+                    showAxis ? column.axisLabel : null,
+                    `${column.title}: ${column.count} ${plural(unit, column.count)}`,
+                  ]
+                    .filter((part) => part !== null)
+                    .join(", "),
                   onClick: () => onSelectIndex(i),
                   onFocus: () => enter(i),
                   onBlur: leave,
