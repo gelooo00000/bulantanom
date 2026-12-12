@@ -50,7 +50,7 @@ jobs:
       - run: npm run test:e2e:evidence -- --grep-invert "WCAG"
         env:
           CI: "true"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: e2e-evidence
@@ -108,7 +108,7 @@ jobs:
           allow_issue_writing: false
           fail_action: true
           artifact_name: zap-report
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: bandit-report
@@ -124,7 +124,7 @@ jobs:
         with:
           node-version: 24
       - run: node quality/lighthouse.mjs https://bulantanom.onrender.com/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: lighthouse-reports
@@ -169,7 +169,7 @@ jobs:
       - run: mkdir -p quality-results && k6 run --quiet quality/load-test.js
       - run: node quality/load-test-report.mjs
         if: always()
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: load-test-results
@@ -212,7 +212,7 @@ jobs:
             echo "- LGU Officer: /lgu/analytics, /lgu/farmers, /lgu/plants"
             echo "- Admin: /admin"
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: accessibility-report
