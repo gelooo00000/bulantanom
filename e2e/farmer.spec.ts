@@ -66,6 +66,37 @@ test("a plant planned for a later day cannot be assessed yet", async () => {
   await expect(page.getByText(`${CROP.name} is planned for`)).toBeVisible();
 });
 
+test("a harvested plant moves to the Archive and stays viewable", async () => {
+  // Seeded with its harvest window open (seed_e2e), one per project.
+  const name = `E2E Harvest ${test.info().project.name}`;
+  await page.goto("/farmer/harvest");
+  const card = page.locator("[data-slot='card']").filter({ hasText: name });
+  await card.getByRole("button", { name: "Mark as harvested" }).click();
+
+  const report = page.getByRole("dialog");
+  await expect(report.getByText("Harvest report")).toBeVisible();
+  await report.getByRole("button", { name: "Good", exact: true }).click();
+  await report.getByRole("button", { name: "Healthy", exact: true }).click();
+  await report.getByRole("button", { name: "Yes", exact: true }).click();
+  await report.getByRole("button", { name: "Save and mark harvested" }).click();
+
+  await expect(page.getByText("Successfully harvested!")).toBeVisible();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByText(`${name} was harvested and moved to the Archive.`)).toBeVisible();
+
+  // Gone from the active list, and in the Archive with its report.
+  await expect(card).toHaveCount(0);
+  await page.getByRole("button", { name: /^Archive/ }).click();
+  const archived = page.locator("[data-slot='card']").filter({ hasText: name });
+  await expect(archived).toBeVisible();
+  await expect(archived.getByText(/Harvested on/)).toBeVisible();
+
+  // Still there after a reload: it was saved, not just moved on screen.
+  await page.reload();
+  await page.getByRole("button", { name: /^Archive/ }).click();
+  await expect(page.locator("[data-slot='card']").filter({ hasText: name })).toBeVisible();
+});
+
 test("logging out ends the session", async () => {
   await page.goto("/farmer/dashboard");
   await logOut(page);

@@ -467,7 +467,10 @@ export function ColumnChart({
                     textAnchor="middle"
                     className="fill-foreground text-[10px] font-medium"
                   >
-                    {column.count}
+                    {/* The trailing space keeps this apart from the axis label
+                        below in the column's text ("2 Dec", not "2Dec"), which
+                        must match the start of its accessible name. */}
+                    {`${column.count} `}
                   </text>
                 )}
                 {showAxis && (

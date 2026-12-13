@@ -12,11 +12,16 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+from django.utils import timezone
 
 from accounts.models import AccountStatus, User, UserRole
 from plants.models import Crop, Plant
 
 PASSWORD = "E2e-Password-2026!"
+
+# Playwright's browser projects (playwright.config.ts), each with its own plant
+# to harvest.
+HARVEST_PROJECTS = ("chromium", "mobile")
 
 ACCOUNTS = [
     ("e2e-admin@example.com", "Ana", "Admin", UserRole.ADMIN),
@@ -64,6 +69,18 @@ class Command(BaseCommand):
             crop=crop,
             defaults={"planting_date": date.today() - timedelta(days=10)},
         )
+
+        # Plants of the test Farmer whose harvest window opened yesterday, one
+        # per browser project, for the harvest-and-archive test (TC-09). Reset
+        # to growing on every seed, so each run harvests them afresh.
+        farmer = User.objects.get(email="e2e-farmer@example.com")
+        ready = Crop.objects.get(id="java-plum")
+        opened = timezone.localdate() - timedelta(days=ready.growing_duration_days + 1)
+        for project in HARVEST_PROJECTS:
+            Plant.objects.filter(farmer=farmer, label=f"E2E Harvest {project}").delete()
+            Plant.objects.create(
+                farmer=farmer, crop=ready, label=f"E2E Harvest {project}", planting_date=opened,
+            )
 
         if options["output"]:
             Path(options["output"]).write_text(

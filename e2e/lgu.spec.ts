@@ -30,6 +30,14 @@ test("the farmer directory finds a farmer by name", async () => {
   await expect(page.getByText("Pedro Guesser")).toHaveCount(0);
 });
 
+test("a farmer's harvested plant is in the LGU's harvest Archive", async () => {
+  // Harvested by the farmer spec, which runs before this one.
+  const name = `E2E Harvest ${test.info().project.name}`;
+  await page.goto("/lgu/harvest");
+  await page.getByRole("tab", { name: /Archive/ }).click();
+  await expect(page.getByText(name, { exact: true })).toBeVisible();
+});
+
 test("the plants page shows the farm's plants", async () => {
   await page.goto("/lgu/plants");
   // Maria's plant from the seed; the crop list starts with Avocado.
