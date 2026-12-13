@@ -296,11 +296,20 @@ class FarmerSetPasswordView(APIView):
         return response
 
 
-def _send_code_or_error(user, *, purpose="signup"):
-    """Sends a code; the Response to return instead if it could not go."""
+def _send_code_or_error(user, *, purpose="signup", quiet_cooldown=False):
+    """
+    Sends a code; the Response to return instead if it could not go.
+
+    With quiet_cooldown, a request inside the one-minute cooldown sends
+    nothing and is not an error: for the endpoints that answer the same
+    whether or not an address has an account, a "please wait" only real
+    accounts could get would tell anyone which addresses are registered.
+    """
     try:
         send_code(user, purpose=purpose)
     except ResendTooSoon as exc:
+        if quiet_cooldown:
+            return None
         return Response(
             {
                 "detail": f"Please wait {exc.wait_seconds} seconds before asking for another code.",
@@ -330,7 +339,7 @@ class FarmerResendCodeView(APIView):
         email = serializer.validated_data["email"].strip().lower()
         user = _unverified_farmer(email)
         if user is not None:
-            error = _send_code_or_error(user)
+            error = _send_code_or_error(user, quiet_cooldown=True)
             if error is not None:
                 return error
         return Response(
@@ -370,7 +379,7 @@ class FarmerForgotPasswordView(APIView):
         email = serializer.validated_data["email"].strip().lower()
         user = _resettable_farmer(email)
         if user is not None:
-            error = _send_code_or_error(user, purpose="reset")
+            error = _send_code_or_error(user, purpose="reset", quiet_cooldown=True)
             if error is not None:
                 return error
         return Response(

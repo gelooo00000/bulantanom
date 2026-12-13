@@ -316,7 +316,9 @@ class FarmerEmailCodeTests(APITestCase):
     def test_resend_waits_a_minute_then_replaces_the_old_code(self):
         old = last_code("juan@example.com")
         too_soon = self.client.post(RESEND_URL, {"email": "juan@example.com"}, format="json")
-        self.assertEqual(too_soon.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+        # Answered like an unknown address, and nothing new is sent.
+        self.assertEqual(too_soon.status_code, status.HTTP_200_OK)
+        self.assertEqual(last_code("juan@example.com"), old)
 
         EmailVerification.objects.update(sent_at=timezone.now() - timedelta(minutes=2))
         response = self.client.post(RESEND_URL, {"email": "juan@example.com"}, format="json")

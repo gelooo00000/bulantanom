@@ -147,10 +147,17 @@ class PasswordResetTests(APITestCase):
             self.client.post(FORGOT_URL, {"email": email}, format="json")
         self.assertEqual(mail.outbox, [])
 
-    def test_a_second_code_inside_the_cooldown_is_refused(self):
+    def test_a_second_code_inside_the_cooldown_is_not_sent(self):
         self.request_code()
+        sent = len(mail.outbox)
         response = self.client.post(FORGOT_URL, {"email": self.farmer.email}, format="json")
-        self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+        unknown = self.client.post(FORGOT_URL, {"email": "nobody@example.com"}, format="json")
+        # The same answer as for an address with no account, so the cooldown
+        # cannot be used to find out which addresses are registered.
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data.keys(), unknown.data.keys())
+        self.assertEqual(response.data["resend_after"], unknown.data["resend_after"])
+        self.assertEqual(len(mail.outbox), sent)
 
 
 @override_settings(CACHES=REAL_THROTTLE_CACHE)
