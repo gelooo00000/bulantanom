@@ -691,7 +691,8 @@ _FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
 def _csv_safe(value):
     """The cell as text a spreadsheet shows as-is (OWASP CSV injection)."""
     if isinstance(value, str) and value.startswith(_FORMULA_START):
-        return "'" + value
+        # A CSV cell, not a Flask route or HTML: the apostrophe is the fix.
+        return "'" + value  # nosemgrep
     return value
 
 
