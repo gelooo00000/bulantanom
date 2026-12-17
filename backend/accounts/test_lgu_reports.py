@@ -12,6 +12,7 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django.db import connection
+from django.test import SimpleTestCase
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from rest_framework import status
@@ -457,3 +458,23 @@ class PdfBrandingTests(LguReportsTestBase):
 
         # 15:44 UTC is 23:44 in Manila.
         self.assertEqual(_local_time("2026-11-11T15:44:00+00:00"), "2026-11-11 23:44")
+
+
+class CsvFormulaInjectionTests(SimpleTestCase):
+    """A user-typed cell that starts like a formula is exported as plain text."""
+
+    def test_formula_like_cells_are_quoted(self):
+        import csv
+        import io
+
+        from accounts.lgu_views import _FormulaSafeWriter
+
+        buffer = io.StringIO()
+        _FormulaSafeWriter(csv.writer(buffer)).writerow(
+            ['=HYPERLINK("http://x","y")', "+1", "-2", "@SUM(A1)", "\tTab", "Plain", 5, -3]
+        )
+        row = next(csv.reader(io.StringIO(buffer.getvalue())))
+        self.assertEqual(
+            row,
+            ["'=HYPERLINK(\"http://x\",\"y\")", "'+1", "'-2", "'@SUM(A1)", "'\tTab", "Plain", "5", "-3"],
+        )

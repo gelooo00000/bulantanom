@@ -682,6 +682,29 @@ def _log_export(request, slug, report, export_format):
     )
 
 
+# A cell a spreadsheet would read as a formula: =, +, -, @ or a tab/return
+# first. Farm names, labels and notes come from users, so "=HYPERLINK(...)"
+# typed into one would run when an officer opens the export in Excel.
+_FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _csv_safe(value):
+    """The cell as text a spreadsheet shows as-is (OWASP CSV injection)."""
+    if isinstance(value, str) and value.startswith(_FORMULA_START):
+        return "'" + value
+    return value
+
+
+class _FormulaSafeWriter:
+    """csv.writer whose every cell has gone through _csv_safe."""
+
+    def __init__(self, writer):
+        self._writer = writer
+
+    def writerow(self, row):
+        self._writer.writerow([_csv_safe(cell) for cell in row])
+
+
 @api_view(["GET"])
 @permission_classes([IsLguOrAdmin])
 def lgu_report_csv(request, slug):
@@ -703,7 +726,7 @@ def lgu_report_csv(request, slug):
 
     _log_export(request, slug, report, "csv")
     buffer = io.StringIO()
-    out = csv.writer(buffer)
+    out = _FormulaSafeWriter(csv.writer(buffer))
     out.writerow([report["title"]])
     out.writerow(["Farm", report["farm"]["name"], report["farm"]["location"]])
     out.writerow(["Period", report["period"]["label"], report["period"]["range"]])

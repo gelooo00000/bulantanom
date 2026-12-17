@@ -98,7 +98,7 @@ jobs:
       - name: Wake the live site (Render's free tier sleeps)
         run: curl -sS -o /dev/null --retry 6 --retry-delay 15 --retry-all-errors --max-time 90 https://bulantanom.onrender.com/
       - name: OWASP ZAP baseline scan of the live site
-        uses: zaproxy/action-baseline@v0.15.0
+        uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
         with:
           target: https://bulantanom.onrender.com/
           rules_file_name: .zap/rules.tsv
@@ -165,7 +165,7 @@ jobs:
             sleep 2
           done
           cat backend.log frontend.log; exit 1
-      - uses: grafana/setup-k6-action@v1
+      - uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1
       - run: mkdir -p quality-results && k6 run --quiet quality/load-test.js
       - run: node quality/load-test-report.mjs
         if: always()
