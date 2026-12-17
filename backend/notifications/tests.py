@@ -8,6 +8,7 @@ would never run and the assertions would be meaningless.
 """
 
 import io
+import tempfile
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -26,6 +27,9 @@ from plants.models import Assessment, Crop, Plant, RiskAssessment, RiskStatus
 
 from .models import Notification, NotificationType
 from .services import create_notification, notify_plant_added
+
+# A private temporary folder for uploaded test photos (not a fixed /tmp path).
+TEST_MEDIA_ROOT = tempfile.mkdtemp(prefix="bulantanom-notification-tests-")
 
 PW = "SecurePassword123!"
 FARMER_LOGIN_URL = "/api/auth/farmer/login/"
@@ -136,7 +140,7 @@ class NotificationTestMixin:
         )
 
 
-@override_settings(MEDIA_ROOT="/tmp/bulantanom-notification-tests")
+@override_settings(MEDIA_ROOT=TEST_MEDIA_ROOT)
 class PlantNotificationTests(NotificationTestMixin, APITransactionTestCase):
     """A Farmer adding a plant notifies the Farmer and the LGU."""
 
@@ -205,7 +209,7 @@ class PlantNotificationTests(NotificationTestMixin, APITransactionTestCase):
         self.assertEqual(Notification.objects.count(), before)
 
 
-@override_settings(MEDIA_ROOT="/tmp/bulantanom-notification-tests")
+@override_settings(MEDIA_ROOT=TEST_MEDIA_ROOT)
 class AssessmentNotificationTests(NotificationTestMixin, APITransactionTestCase):
     def setUp(self):
         super().setUp()
@@ -355,7 +359,7 @@ class AssessmentNotificationTests(NotificationTestMixin, APITransactionTestCase)
         self.assertEqual(note.metadata["summary"], gemini_result("HIGH")["summary"])
 
 
-@override_settings(MEDIA_ROOT="/tmp/bulantanom-notification-tests")
+@override_settings(MEDIA_ROOT=TEST_MEDIA_ROOT)
 class DuplicatePreventionTests(NotificationTestMixin, APITransactionTestCase):
     def setUp(self):
         super().setUp()
