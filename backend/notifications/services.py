@@ -117,21 +117,33 @@ def notify_farmer(farmer, **kwargs):
     return create_notification(recipient=farmer, **kwargs)
 
 
-def notify_lgu_officers(*, dedupe_key="", **kwargs):
+def notify_lgu_officers(*, notification_type, title, message, dedupe_key="", **kwargs):
     """
     Operational notification to every active LGU Officer.
 
     Each officer gets their own row so read state is per-officer. The dedupe
     key is namespaced per recipient by the unique constraint, so one officer
     marking it read does not affect another.
+
+    The three values every notification needs are named here, so a caller
+    that leaves one out fails at the call, not deep inside the loop.
     """
     created = []
     for officer in active_lgu_officers():
-        created.append(create_notification(recipient=officer, dedupe_key=dedupe_key, **kwargs))
+        created.append(
+            create_notification(
+                recipient=officer,
+                notification_type=notification_type,
+                title=title,
+                message=message,
+                dedupe_key=dedupe_key,
+                **kwargs,
+            )
+        )
     return created
 
 
-def notify_admins(*, dedupe_key="", **kwargs):
+def notify_admins(*, notification_type, title, message, dedupe_key="", **kwargs):
     """
     Account-lifecycle notification to every active Administrator.
 
@@ -140,7 +152,14 @@ def notify_admins(*, dedupe_key="", **kwargs):
     recipient by the unique constraint, exactly as for Officers.
     """
     return [
-        create_notification(recipient=admin, dedupe_key=dedupe_key, **kwargs)
+        create_notification(
+            recipient=admin,
+            notification_type=notification_type,
+            title=title,
+            message=message,
+            dedupe_key=dedupe_key,
+            **kwargs,
+        )
         for admin in active_admins()
     ]
 
