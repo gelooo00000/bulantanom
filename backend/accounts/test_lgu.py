@@ -365,7 +365,7 @@ class LguFarmerListTests(APITestCase):
         today = timezone.localdate()
         crop = Crop.objects.first()
         busy = make_user("busy@example.com", UserRole.FARMER, AccountStatus.APPROVED)
-        idle = make_user("idle@example.com", UserRole.FARMER, AccountStatus.APPROVED)
+        make_user("idle@example.com", UserRole.FARMER, AccountStatus.APPROVED)
 
         def plant():
             return Plant.objects.create(

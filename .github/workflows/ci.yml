@@ -7,6 +7,10 @@ on:
     branches: [main]
   pull_request:
 
+# Read-only token: these jobs only check out code and call the API.
+permissions:
+  contents: read
+
 jobs:
   frontend:
     runs-on: ubuntu-latest

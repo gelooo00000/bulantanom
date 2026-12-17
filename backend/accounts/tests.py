@@ -5,7 +5,6 @@ from django.conf import settings
 from django.core import mail
 from django.core.cache import caches
 from django.test import SimpleTestCase, override_settings
-from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase

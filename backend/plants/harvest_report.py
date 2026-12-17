@@ -177,8 +177,8 @@ def outcomes(reports=None, *, recent: int = 10, losses=None, recent_losses: int 
     reports = list(reports if reports is not None else reports_in_scope())
     total = len(reports)
 
-    def count(field, value, rows=reports):
-        return sum(1 for r in rows if getattr(r, field) == value)
+    def count(field, value, rows=None):
+        return sum(1 for r in (reports if rows is None else rows) if getattr(r, field) == value)
 
     healthy = count("final_health", HarvestReport.FinalHealth.HEALTHY)
     helped = sum(

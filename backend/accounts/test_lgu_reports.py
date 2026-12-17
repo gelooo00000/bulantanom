@@ -9,8 +9,6 @@ pass a smoke test and fail these.
 
 from datetime import timedelta
 
-from decimal import Decimal
-
 from django.db import connection
 from django.test import SimpleTestCase
 from django.test.utils import CaptureQueriesContext

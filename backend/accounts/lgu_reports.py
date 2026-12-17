@@ -463,7 +463,7 @@ def _latest_activity(slug: str):
     The most recent record the report covers, so the catalog can show a real
     "updated" date instead of the time the page happened to be opened.
     """
-    from plants.models import Assessment, Plant
+    from plants.models import Assessment
 
     if slug == "farmer-registration":
         row = _approved_farmers().order_by("-date_joined").values_list("date_joined", flat=True).first()

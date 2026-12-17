@@ -4,7 +4,6 @@ happens to the plant afterwards, and the outcomes LGU and Admin see.
 """
 
 from datetime import timedelta
-from unittest.mock import patch
 
 from django.utils import timezone
 

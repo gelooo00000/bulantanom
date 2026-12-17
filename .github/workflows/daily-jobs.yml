@@ -9,6 +9,10 @@ on:
     - cron: "0 22 * * *"
   workflow_dispatch:
 
+# Read-only token: these jobs only check out code and call the API.
+permissions:
+  contents: read
+
 jobs:
   run:
     runs-on: ubuntu-latest
