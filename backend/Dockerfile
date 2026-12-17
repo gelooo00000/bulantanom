@@ -17,7 +17,11 @@ RUN pip install -r requirements.txt
 # The app runs as an unprivileged user, so a flaw in it cannot change the
 # installed packages or the system. It owns /app because collectstatic writes
 # staticfiles/ there at start, and media/ when no Cloudinary or S3 is set.
-RUN useradd --create-home --uid 10001 app
+# COPY --chown sets the copied files only, not /app itself (WORKDIR made it as
+# root), so the folders written at start are created and handed over here.
+RUN useradd --create-home --uid 10001 app \
+    && mkdir -p /app/staticfiles /app/media \
+    && chown app:app /app /app/staticfiles /app/media
 COPY --chown=app:app . .
 USER app
 
