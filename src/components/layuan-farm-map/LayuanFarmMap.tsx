@@ -341,13 +341,13 @@ export function LayuanFarmMap({
     // A Map, not a plain object: it has no inherited members, so only these
     // shortcuts can ever be looked up and run (never "constructor" etc.).
     const keys = new Map<string, () => void>([
-      ["ArrowLeft", () => panBy(step, 0)],
-      ["ArrowRight", () => panBy(-step, 0)],
-      ["ArrowUp", () => panBy(0, step)],
-      ["ArrowDown", () => panBy(0, -step)],
-      ["+", () => zoomAt(1.4)],
-      ["=", () => zoomAt(1.4)],
-      ["-", () => zoomAt(1 / 1.4)],
+      ["ArrowLeft", () => { panBy(step, 0); }],
+      ["ArrowRight", () => { panBy(-step, 0); }],
+      ["ArrowUp", () => { panBy(0, step); }],
+      ["ArrowDown", () => { panBy(0, -step); }],
+      ["+", () => { zoomAt(1.4); }],
+      ["=", () => { zoomAt(1.4); }],
+      ["-", () => { zoomAt(1 / 1.4); }],
       ["0", resetView],
     ]);
     const fn = keys.get(e.key);
